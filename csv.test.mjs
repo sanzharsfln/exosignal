@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { parseLightCurve } from './engine.mjs';
+const flux = JSON.parse(fs.readFileSync(new URL('./samples.json', import.meta.url)))[0].flux;
+const rows = flux.map((v, i) => `${i * .02},${v},0.1`);
+const parsed = parseLightCurve('time (days),flux,flux_error\n' + [...rows].reverse().join('\n'));
+assert.deepEqual(parsed.flux, flux);
+assert.equal(parsed.timeLabel, 'Time (days)');
+assert.equal(parsed.time[1], .02);
+assert.deepEqual(parseLightCurve('flux\n' + flux.join('\n')).flux, flux);
+assert.deepEqual(parseLightCurve(flux.join(',')).flux, flux);
+assert.deepEqual(parseLightCurve('time;flux\n' + flux.map((v, i) => `${i};${v}`).join('\n')).flux, flux);
+assert.deepEqual(parseLightCurve('flux,time\n' + flux.map((v, i) => `${v},${i}`).join('\n')).flux, flux);
+assert.throws(() => parseLightCurve('time,flux\n' + rows.map((r, i) => i === 2 ? `0,${flux[i]}` : r).join('\n')), /unique/);
+assert.throws(() => parseLightCurve('time,flux\n' + rows.slice(1).join('\n')), /3,197/);
+assert.throws(() => parseLightCurve('time,flux\n' + rows.map((r, i) => i === 5 ? '0.1019,2' : r).join('\n')), /uneven/);
+assert.throws(() => parseLightCurve('time,flux\n' + rows.map((r, i) => i === 5 ? '0.1,' : r).join('\n')), /missing/);
+console.log('CSV formats, sorting, missing values, duplicate times, gaps and input length: passed.');
