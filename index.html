@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch a planet transit its star, then use a trained neural network to screen Kepler light curves.">
+  <meta name="theme-color" content="#0b1424">
+  <title>ExoSignal — Exoplanet detection</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/uPlot.min.css">
+  <link rel="stylesheet" href="style.css?v=5">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#lab">Skip to star analysis</a>
+<header class="site-head">
+  <a class="brand" href="#experiment"><img src="mark.svg" alt="" width="28" height="28">ExoSignal</a>
+  <nav aria-label="Main navigation">
+    <a href="#experiment">Home</a><a href="#lab">Analyze a star</a><a class="method-nav" href="#method">Method</a>
+  </nav>
+</header>
+<main>
+<section id="experiment" class="hero" aria-labelledby="headline">
+  <canvas id="starfield" aria-hidden="true"></canvas><div class="hero-inner">
+    <div class="intro">
+      <h1 id="headline">ExoSignal</h1>
+      <p class="subtitle">Exoplanet detection using Machine Learning and Transit Photometry</p>
+      <div class="instrument" aria-labelledby="trace-title">
+        <div class="trace-head">
+          <div><h2 id="trace-title">Transit Photometry Simulator</h2><p id="scene-status">Planet approaching</p></div>
+          <div class="flux-readout"><output id="flux">100.00%</output><small>Relative brightness</small></div>
+        </div>
+        <div class="sim-axis">Flux</div><canvas id="sim-plot" aria-label="Simulated brightness over one orbit" role="img"></canvas><div class="sim-time">Time</div>
+        <div class="phase">
+          <button type="button" id="play" class="icon-button" aria-label="Play orbit">▶</button>
+          <label for="phase" class="sr-only">Orbital phase</label>
+          <input id="phase" type="range" min="0" max="1" step="0.001" value="0.425">
+          <output id="phase-value">43%</output>
+          <button id="mid" type="button" class="outline small">Jump to transit</button>
+        </div>
+        <details class="parameters">
+          <summary>Orbit settings</summary>
+          <div class="parameter-grid">
+            <div><label for="radius">Planet radius <output id="radius-value"></output></label><input id="radius" type="range" min="0.04" max="0.24" step="0.005" value="0.16"></div>
+            <div><label for="inclination">Inclination <output id="inclination-value"></output></label><input id="inclination" type="range" min="65" max="90" step="0.5" value="90"></div>
+          </div>
+          <div class="parameter-foot"><output id="depth"></output><button id="reset" type="button" class="plain">Reset orbit ↺</button></div>
+        </details>
+      </div>
+      <a class="primary" href="#lab">Analyze a light curve <span aria-hidden="true">↓</span></a>
+    </div>
+    <figure class="system">
+      <div class="viewport">
+        <div id="scene" role="img" aria-label="An illustrative 3D view of an orange star and its orbiting planet"></div>
+        <div class="camera" aria-label="Camera view"><button id="observer" type="button" aria-pressed="false">Telescope</button><button id="orbit" type="button" aria-pressed="true">3D orbit</button></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section id="lab" class="lab" aria-labelledby="lab-title">
+  <div class="section-wrap">
+    <div class="section-heading"><div><span class="eyebrow">Analyze a star</span><h2 id="lab-title">Check if your star<br>has an exoplanet</h2></div><p>Choose an example or upload your own light curve.</p></div>
+    <div class="workbench">
+      <aside class="file-picker" aria-label="Input light curve">
+        <div class="picker-head"><h3>Example stars</h3></div>
+        <div id="samples">Loading observations…</div>
+        <label class="upload" for="csv"><span class="upload-icon" aria-hidden="true">↑</span><span><strong>Upload light curve CSV file</strong></span></label>
+        <input id="csv" type="file" accept=".csv,text/csv" class="sr-only" aria-describedby="csv-info">
+        <p class="sample-note" id="csv-info">Upload a light curve CSV file (flux measurements with or without time). We preprocess the flux data for you.</p>
+      </aside>
+      <div class="analysis">
+        <div class="plot-head"><div><span class="eyebrow">Observed flux</span><h3 id="star-name">Select a star</h3></div><div class="chart-tools"><button id="zoom-in" type="button" class="zoom-button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6M10 7v6"/></svg></button><button id="zoom-out" type="button" class="zoom-button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6"/></svg></button><button id="reset-chart" type="button" class="plain">Reset zoom</button></div></div>
+        <div id="chart" aria-label="Interactive chart of flux over time" role="img"></div>
+        <div class="chart-meta"><output id="point">Hover to inspect · Drag to zoom</output></div>
+        <div class="actions"><button id="download" type="button" class="plain" disabled>Download sample CSV ↓</button><button id="analyze" type="button" class="primary" disabled>Run detection <span aria-hidden="true">↗</span></button></div>
+        <div id="result" class="result" aria-live="polite" hidden><div><p class="eyebrow">Model result</p><h3 id="prediction"></h3></div><div class="score"><span>Model score</span><output id="score"></output></div></div>
+        <p id="error" role="alert"></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="method" id="method" aria-labelledby="method-title">
+  <div class="section-wrap method-grid">
+    <div><h2 id="method-title">How the<br>model works</h2></div>
+    <div class="method-details">
+      <details open><summary>Reading the light curve</summary><p>A light curve records a star’s brightness over time. When a planet passes in front of its star, it blocks some of the light and creates a dip. Repeated dips can point to a planet in orbit. This is called transit photometry, and it’s what the demo above illustrates.</p><p>This model was trained on light curves from NASA’s Kepler telescope to look for patterns associated with exoplanets.</p></details>
+      <details open><summary>We preprocess your CSV for you</summary><p>When you upload a supported CSV of flux data, the website preprocesses it before the model analyzes it. Upload the original flux measurements; there’s no need to preprocess them yourself.</p><ol class="preprocessing"><li><strong>Fourier transform</strong><span>Breaks the light curve into frequencies to reveal repeating patterns.</span></li><li><strong>Savitzky–Golay smoothing</strong><span>Smooths the transformed data while preserving its broader shape.</span></li><li><strong>L2 normalization</strong><span>Adjusts the overall scale so curves can be compared.</span></li><li><strong>Robust scaling</strong><span>Uses the training data’s medians and interquartile ranges to reduce the influence of outliers.</span></li></ol></details>
+      <details><summary>Learning to recognize a planet</summary><p>A one-dimensional convolutional neural network (1D CNN) looks for patterns in the preprocessed data. During training, SMOTE added synthetic exoplanet examples to balance the two classes.</p><p>A score above 0.5 (50%) means the star is classified as likely to have an exoplanet. The model provides an estimate and does not guarantee that a star has an exoplanet.</p></details>
+      <details open><summary>How it performed</summary><div class="metrics"><div><strong id="accuracy">99.5%</strong><span>Test accuracy</span></div><div><strong>5 / 5</strong><span>Exoplanets detected</span></div><div><strong>3</strong><span>False positives</span></div></div><p id="evaluation"></p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer><a class="brand" href="#experiment"><img src="mark.svg" alt="" width="23" height="23">ExoSignal</a><a href="#experiment">Back to top ↑</a></footer>
+<script type="module" src="demo.mjs?v=5"></script>
+<script type="module" src="app.mjs?v=5"></script>
+</body>
+</html>
