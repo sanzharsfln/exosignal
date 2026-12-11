@@ -1,0 +1,309 @@
+Colab is now part of Google AI Plans. Get upgraded compute power and a suite of new AI tools all in one bundle.
+Copy of Solutions_PlanetHunters_Section1.ipynb
+Copy of Solutions_PlanetHunters_Section1.ipynb_
+
+REMINDER MAKE A COPY OF THIS NOTEBOOK, DO NOT EDIT
+Planet Hunters Notebook 1
+Since ancient history, humans have looked up into space and wondered: are we alone? There are an estimated 1 billion trillion (1,000,000,000,000,000,000,000) stars in the universe, and it wasn't until 1992 (!) that scientists discovered an exoplanet (a planet orbiting a star other than our own). Thanks to new technology, we now know that not only do exoplanets exist, but they are actually common in the universe! In this notebook, you will learn about transit photometry, the state-of-the-art method used by astronomers and astrophysicists for detecting exoplanets. You will gain experience with visualizing light curves and vetting them for exoplanets.
+
+In the later notebooks of this project, you'll use machine learning to automate the search for exoplanets, using a variety of models and data augmentation techniques!
+
+In this notebook, we'll be:
+
+Understanding Transit Photometry and exoplanet detection
+Understanding and visualizing our planet data
+Learning how to identify exoplanets
+Milestone 1: Understanding Transit Photometry
+Watch the video below to learn about exoplanet detection!
+
+[ ]
+   1
+   2
+   3
+#@title Watch the video below to learn about exoplanet detection!
+from IPython.display import YouTubeVideo
+YouTubeVideo('mvK1TslAAaw')
+Transit Photometry Summary
+
+The idea behind the transit method for exoplanet detection is that planets orbiting other stars are too dark and far away to be imaged directly. Instead, we have to rely on indirect means for detecting their presence. We do this by monitoring the brightness (or flux) of stars over time. If we see dips in the star's brightness at regular intervals, we can infer that these dips may be caused by an orbiting planet. The plot we generate when we measure a star's brightness over time is called a light curve. Here is an example of a light curve below.
+
+exoplan3.png
+
+Exercise: Discussion of Transit Dips
+Without ever knowing it, you've probably understood all of the physics behind transit photometry since you were a little kid!
+
+Question:
+
+What happens when you put your hand in front of a flashlight?
+
+If you've ever found yourself making flashlight shadow puppets, you have demonstrated the foundations of the transit photometry method. By taking a light source (a flashlight /star) and putting a non-luminous object in front of it (your hand / a planet), the non-luminous object blocks the light of the source forming a shadow (a puppet on the wall / a transit dip).
+
+images.jpeg
+
+Discuss: If you visualized a star's light data and saw this, would it likely represent an exoplanet or not an exoplanet? Why?
+
+Unknown.png
+
+Instructor Solution
+click to reveal!
+Milestone 2: Understanding and Visualizing the Data
+Run this to Import Data and Packages
+
+[ ]
+We've downloaded a NASA dataset from the Kepler Space Telescope! Each row represents measurements of the flux (light intensity) of a particular star. Read more about the dataset here.
+
+Exercise: Understanding the Dataset with Pandas
+What does each column represent in our training data? Print out the first five rows of the data frame.
+
+Revisit an old notebook if you need help remembering the method for showing the first five rows!
+
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+flux_data = pd.read_csv('exoTrain.csv', index_col=False) # read in the exoplanet training data using Pandas
+flux_data['LABEL'] = flux_data['LABEL'] - 1 # change the labels to be 1 for exoplanet and 0 for non-exoplanet
+
+# Print the first five rows of the data frame
+### YOUR CODE HERE
+
+### END CODE HERE
+Instructor Solution
+
+[ ]
+Exercise: Discussion of Data Frame
+How many columns are in the data frame?
+What do you think these columns represent?
+Do you think there is any ordering to the flux data columns?
+What might the negative flux values represent?
+Instructor Solution
+click to reveal!
+Now, let's separate the label column from the rest of the data frame.
+
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+labels = flux_data['LABEL']
+flux_data = flux_data.drop('LABEL', axis=1) # Drop the labels from the data frame, leaving only the flux data
+
+display(flux_data)
+display(labels)
+Exercise: Separate Exoplanets from Non-Exoplanets
+In this dataset, a label of 1 indicates a star that has an exoplanet, and a label of 0 indicates some false positive source that is not an exoplanet.
+
+Let's use the dataframe.loc property to separate the exoplanets from the non-exoplanets. In the non_exo_data example below, we use labels==0, which will produce an array of True and False values based on whether each label is 0. .loc can then use this to select only the rows of the dataframe that have True at the same position in that array!
+
+Exercise: Can you fill in the rest of the code to select the exo_data?
+
+
+[ ]
+   1
+   2
+non_exo_data = flux_data.loc[labels==0] # Select only rows with label 0
+exo_data = None ### YOUR CODE HERE
+Instructor Solution
+
+[ ]
+In our training data, do we have more exoplanets or non-exoplanets? (Hint: len())
+
+
+[ ]
+   1
+### YOUR CODE HERE
+Instructor Solution
+
+[ ]
+Discuss: How could this pose a challenge?
+
+Instructor Solution
+click to reveal!
+Exercise: Visualizing Light Curves
+To get a sense for what these real light curves look like, use the following function in a loop to plot 5 light curves from the exoplanet category.
+
+plot_light_curve(dataset, index)
+
+Discuss: What does the value for index tell us?
+
+
+[ ]
+   1
+   2
+   3
+### YOUR CODE HERE
+
+### END CODE HERE
+Instructor Solutions
+
+[ ]
+Discuss: What do you notice? Do the light curves look as you'd expect, or is the real data messier than the artificial example above?
+
+Now, let's do the same thing for the non-exoplanet category!
+
+
+[ ]
+   1
+   2
+   3
+### YOUR CODE HERE
+
+### END CODE HERE
+Instructor Solution
+
+[ ]
+Discuss: What do you notice about the non-exoplanets? Could you tell the difference between an exoplanet and a non-exoplanet from its graph?
+
+Milestone 3: Manual Detection of Exoplanets
+Exercise: Can You Guess if This Light Curve is an Exoplanet?
+Run this to print a random light curve
+
+[ ]
+Make a guess below about what kind of light curve this is!
+
+
+[ ]
+light_curve_type_guess
+Non-exoplanet
+Exercise: Discussion about what to look for in exoplanet classification
+Question:
+
+What did you look for when you were determining if a light curve represented an exoplanet?
+
+When scientists search for new planets, one of the most important things they want to measure is the planet's period (i.e. how long does it take the planet to orbit around its star?).
+
+Question:
+
+What is the period of Earth?
+
+Now, we're going to get some practice with determining the period of exoplanets. To do so, we're going to start by plotting exoplanet light curve #12, because this is an easy example to begin with.
+
+Exercise: Plot Exoplanet Light Curve #12
+
+[ ]
+   1
+   2
+   3
+### YOUR CODE HERE
+
+### END CODE HERE
+Instructor Solution
+
+[ ]
+Exercise: Discussion about Determining Light Curve Period
+From this plot, does it look like there is an exoplanet circling this star with a regular period?
+Approximately what do you think the period of this exoplanet is? (Each time step is about 30 minutes.)
+Looking at the plot, do you think the telescope started measuring the brightness of the star at the start, middle, or end of one period?
+Exercise: Plotting One Period of the Exoplanet Orbit
+To recognize exoplanets, we need to get comfortable finding the period from a graph!
+
+Here, we want to try to visualize one period of the exoplanet transit (starting at a dip and ending at a dip). Let's see if we can find the time t_0, the time at which the first transit (dip in plot) starts. Then, we will see if we can find the period length (time from dip to dip), so we can plot one period from start to finish.
+
+Hint: to begin, set the period to 3197 to first figure out t_0. Then, reset the period.
+
+
+[ ]
+index
+12
+t_0
+430
+period
+1184
+Sample Solutions
+
+[ ]
+Exercise: Folding Light Curves
+Now, let's try to manually determine if something is an exoplanet! You want to check: is the period the same for all of the dips?
+
+The method used to check this is known as folding. Folding means plotting all of the periods on top of each other to see if there is a consistent trend.
+
+Note: there is a lot of noise in this data, so each period will not be quite identical. Most importantly, we want to check if the dips occur at roughly the same places.
+
+Below, set the time at which period 1 starts as start_period_1 and the time at which period 2 starts as start_period_2, using your variables t_0 and period from before. Then plot two versions of the curve: starting from the first period and starting from the second period!
+
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+# Plot the curve starting from Period 1
+start_period_1 = None ### YOUR CODE HERE - time of first transit
+plt.plot(light_curve[start_period_1:]) # plots the first curve
+
+# Plot the curve starting from Period 2
+### YOUR CODE HERE
+Instructor Solution
+
+[ ]
+Exercise: Discussion of Light Curve Folding
+How does "folding" help us identify if there's a regular period? What happens if you chose the wrong period previously?
+In the light curve above, do the transit dips come at roughly consistent periods? Planets are locked by gravity in regular orbits around their star, so if yes, you may have identified a planet!
+If these are different periods of the same planetary orbit, we would expect them to be almost identical. How can we account for the slight differences in the flux?
+Instructor Solution
+click to reveal!
+Exercise: Try this for a Non-Exoplanet
+So what happens if we use folding to find a period when there isn't one?
+
+Below, plot non-exoplanet light curve #25.
+
+
+[ ]
+   1
+   2
+   3
+### YOUR CODE HERE
+
+### END CODE HERE
+Instructor Solution
+
+[ ]
+It looks like there might be some sort of period here! Try to find one using the process from before (set index to 25):
+
+
+[ ]
+index
+25
+t_0
+121
+period
+757
+Instructor Solution (Sample)
+
+[ ]
+Now, as before, use folding to check if the period you identified holds true! What happens when we plot a shifted version of the curve on top of itself?
+
+
+[ ]
+   1
+### YOUR CODE HERE
+Instructor Solution
+
+[ ]
+Exercise: Identifying Exoplanets
+Go back and try changing index to try out more examples of exoplanets and non-exoplanets. Try to find the period for at least 3 examples of each!
+
+Discuss:
+
+Can you reliably identify exoplanets using folding? Is it more accurate than eyeballing?
+Why might it be challenging to program a computer to identify exoplanets using the folding method? Optional challenge exercise: see if you can translate your process to code!
+How could machine learning make it easier to identify exoplanets using this dataset?
+
+[ ]
+1
+
+Conclusion
+Today, you've learned how to identify exoplanets using your human intelligence! In the next notebooks, we'll try to automate this process using machine learning.
+
+Colab paid products
+-
+Cancel contracts here

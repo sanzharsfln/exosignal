@@ -53,3 +53,6 @@ model.summary()
 ```
 
 For predictions, apply the same Fourier transform, Savitzky-Golay smoothing, L2 normalization and training-fitted robust scaling used by the website. The Keras file contains the trained network; preprocessing runs separately.
+## Original Python code
+
+The [original Python workflow](original-python/) is organized into preprocessing, CNN training, evaluation and model saving, alongside the complete supplied notebook text exports for data exploration and model comparisons. This is the original Python material, separate from the browser conversion. See that folder's README for execution context and which cells were available in the exports.

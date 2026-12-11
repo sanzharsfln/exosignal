@@ -1,0 +1,764 @@
+Colab is now part of Google AI Plans. Get upgraded compute power and a suite of new AI tools all in one bundle.
+Copy of Solutions_PlanetHunters_Section2.ipynb
+Copy of Solutions_PlanetHunters_Section2.ipynb_
+
+REMINDER MAKE A COPY OF THIS NOTEBOOK, DO NOT EDIT
+Classifying Exoplanets
+For satellite missions, NASA needs to be able to process tons and tons of information received by satellites efficiently and effectively. We'll see one approach as to help NASA classify exoplanet stars by using modern machine learning techniques! How better to learn than use raw data from one of NASA's satellites?
+
+The focus of this notebook is classifying exoplanet stars. We'll be:
+
+Preprocessing the dataset for the ML models
+Implementing different ML architectures to see which one performs best
+Using data augmentation to improve our models' performance!
+Exoplanet Classification
+Previously, we were able to visualize data of the training set from Kepler. Now that we better understand the data that we're working with, we can begin to dive into how we can train a computer to classify exoplanet stars, and the difficulties faced when doing so.
+
+We can make use of different architectures and models to explore the best options for classifying exoplanet stars. Our explorations will also help us build intuition of how to analyze and use raw data from a satellite to help plan future missions exploring the abyss that is space around us. Is there life elsewhere? Right now we're not too sure, but identyfying and analyzing exoplanets can help us to better understand where we're most likely to find life!
+
+IMPORTANT: Since the calculations used for machine learning can be demanding for a computer, we need to do one step before continuing. Please go to the 'Runtime' tab to the right, and click on 'Change Runtime Type'; then select GPU under the dropdown for Hardware accelerator.
+
+
+Run this code to get started
+
+[ ]
+Remember that df_train and df_test are the Pandas Dataframes that store our training, validation, and test datapoints. The training dataset is the one we explored last time, and the testing dataset is a new one!
+
+Milestone 1: Understanding our Data
+Data Visualization
+Let's make sure that the data we've extracted has properly loaded. Please print the length of each dataframe (df_train and df_test) and the first five values from df_train.
+
+
+[ ]
+   1
+   2
+   3
+### YOUR CODE HERE
+
+
+Instructor Solution
+
+[ ]
+Discuss: What do the columns represent?
+
+Instructor Solution
+click to reveal!
+Comparing Flux Curves for Exoplanets vs. Non-Exoplanets
+Let's review what exoplanet stars look like. What patterns do you notice in these examples from the training set?
+
+Run to see samples of exoplanet stars
+
+[ ]
+And now let's review what non-exoplanet stars look like! What patterns do you notice in these examples from the training set?
+
+Run to see samples of non-exoplanet stars
+
+[ ]
+Discuss: What are some differences we notice between exoplanet stars vs. non-exoplanet stars?
+
+(Optional) Comparing Histograms for Exoplanets vs. Non-Exoplanets
+Histograms allow us to view how many times a certain value is present within a given sample. For example, this would be like counting how many times a particular value was observed. On the bottom or x-axis, this would be all of the different values of flux observed. The y-axis would represent how many times those values were observed throughout the sample.
+
+Discuss: The y-value of a histogram will never have a negative value. Why?
+
+Instructor Solution
+click to reveal!
+Run to see histograms of exoplanet stars
+
+[ ]
+Run to see histograms of non-exoplanet stars
+
+[ ]
+Discuss:
+
+What do you notice about the range of values in exoplanet vs. non-exoplanet stars?
+How could this be a problem? Is there a way to deal with it?
+
+[ ]
+   1
+   2
+   3
+"""
+Enter your answer here
+"""
+Instructor Solution
+click to reveal!
+Counting Exoplanets
+In df_train, how many samples are from an exoplanet star? How many are non-exoplanet-stars? How about in df_test?
+
+As in Notebook 1, please use .loc to separate out the data frames, and then len to print out the length of each.
+
+
+[ ]
+   1
+   2
+### YOUR CODE HERE
+
+Instructor Solution
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+   8
+   9
+  10
+  11
+  12
+#@title Instructor Solution
+train_with_exoplanet_samples = df_train.loc[df_train['LABEL'] == 1]
+train_with_non_exoplanet_samples = df_train.loc[df_train['LABEL'] == 0]
+
+print("exoplanet samples in train:", len(train_with_exoplanet_samples))
+print("non-exoplanet samples in train:", len(train_with_non_exoplanet_samples))
+
+test_with_exoplanet_samples = df_test.loc[df_test['LABEL'] == 1]
+test_with_non_exoplanet_samples = df_test.loc[df_test['LABEL'] == 0]
+
+print("exoplanet samples in test:", len(test_with_exoplanet_samples))
+print("non-exoplanet samples in test:", len(test_with_non_exoplanet_samples))
+Now, please calculate the portion of exoplanet stars compared to the total samples, in both the traning data and the testing data.
+
+
+[ ]
+   1
+   2
+   3
+### YOUR CODE HERE
+
+
+Instructor Solution
+
+[ ]
+   1
+   2
+   3
+#@title Instructor Solution
+print("df_train percent:", len(train_with_exoplanet_samples)/ len(df_train))
+print("df_test percent:", len(test_with_exoplanet_samples)/ len(df_test))
+That's less than 1 percent!
+
+Discuss: What problems could the calculated ratios pose? What does this mean in terms of searching for habitable planets?
+
+
+[ ]
+   1
+   2
+   3
+"""
+Enter your answer here
+"""
+Instructor Solution
+click to reveal!
+Milestone 2: Classification with KNN
+Now, let's approach our problem as a classification task: based on our flux data, does each data point represent an exoplanet star or a non-exoplanet star?
+
+Before we make our model, run the code cell below to split our data into the familiar X_train, y_train, X_test, y_test!
+
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+X_train = df_train.drop('LABEL', axis=1)
+y_train = df_train['LABEL']
+
+X_test = df_test.drop('LABEL', axis=1)
+y_test = df_test['LABEL']
+Step 1: Create our model
+Let's start by using a KNeighborsClassifier model, which has already been imported from Scikit-learn.
+
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+# Create a KNN model (will train later)
+
+### YOUR CODE HERE
+n_neighbors = None
+
+model = None
+
+Instructor Solution
+
+[ ]
+Step 2: Train our model
+Now train the KNN model defined on X_train and y_train using the fit method.
+
+
+[ ]
+   1
+   2
+   3
+# Train the model
+### YOUR CODE HERE
+
+Instructor Solution
+
+[ ]
+Step 3: Predictions and Accuracy
+Now calculate the train_predictions and test_predictions using the predict function from our model. Then print out the results from using accuracy_score, previously imported from sklearn.metrics. This may take a while to run!
+
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+# Calculate the predictions and accuracies on X_train and X_test
+# using our trained model
+
+### YOUR CODE HERE
+
+####################
+Instructor Solution
+
+[ ]
+Awesome! Is this a good level of accuracy to have? What kind of problem are we seeing?
+
+Hint: What would happen if we predict every sample as a non-exoplanet star?
+
+Step 4: Confusion Matrices
+Confusion Matrices are helpful in understanding how our model's doing and the kinds of biases it might have - even if it has a high accuracy. This might change how much we trust our model!
+
+Run the cell below to use the analyze_results function, which will display these confusion matrices. Feel free to check out the first cell in this notebook for its definition!
+
+
+[ ]
+   1
+analyze_results(model, X_train, y_train, X_test, y_test)
+Discuss: Were the results what you were expecting? What could we do to make it better?
+
+Try experimenting with changing the number of neighbors to see if we can get better results!
+
+
+[ ]
+   1
+   2
+   3
+"""
+Enter your answer here
+"""
+Instructor Solution
+click to reveal!
+Milestone 3: Logistic Regression
+You might feel less confident in your KNN model after seeing the confusion matrix! Let's try out some other models.
+
+Here, let's do what we did before, but using a Logistic Regression model instead of a KNN model! Please set up a model using the imported LogisticRegression object with max_iter=1000.
+
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+# Create a Logistic Regression model (will train later)
+
+max_iter = 1000
+
+### YOUR CODE HERE
+Instructor Solution
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+#@title Instructor Solution
+# Create a model (will train later)
+
+max_iter = 1000
+
+model = LogisticRegression(max_iter=max_iter)
+Now train and analyze your model like we did before, using both accuracy and confusion matrices.
+
+
+[ ]
+   1
+### YOUR CODE HERE
+Instructor Solution
+
+[ ]
+Discuss: What are the pros and cons of this model compared to the previous one? Which one would you prefer to use?
+
+Milestone 4: Exploring Other Models
+Now, let's see if we can find another classifier that combines the best of both worlds!
+
+Check out the list of classifiers from Scikit-learn.
+
+Choose some classifiers and try them out. Try adjusting the model parameters, too! How good can you get the results?
+
+Don't forget to import any necessary libraries.
+
+Now create a model and don't forget to import any necessary libraries!
+
+
+[ ]
+   1
+### YOUR CODE HERE to experiment with creating and importing models!
+Instructor Solution
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+   8
+   9
+  10
+  11
+  12
+  13
+  14
+#@title Instructor Solution
+## Create a Decision Tree model (answers will vary)
+
+model = tree.DecisionTreeClassifier()
+
+
+model.fit(X_train,y_train)
+
+train_predictions = model.predict(X_train)
+test_predictions = model.predict(X_test)
+print(accuracy_score(y_train, train_predictions))
+print(accuracy_score(y_test, test_predictions))
+
+analyze_results(model=model, X_train=X_train, y_train=y_train, X_test=X_test, y_test=y_test)
+Discuss: Which model performed best? What can we consider as "good" performance?
+
+Instructor Solution
+click to reveal!
+Milestone 5: Data Augmentation
+In our training techniques so far, we've noticed that the models may have had high levels of accuracy, but yielded poor results.
+
+In exoplanet-hunting, we start with a light curve: a long list of brightness measurements taken every few minutes. The raw data are noisy and often imbalanced, as we may have observed so far. We can perform data augmentation, or applying steps and filters to create synthetic data to help our model.
+
+We'll apply five different augmentation techniques to this dataset, and explore two of these techniques in high detail. Together, we'll explore the use and importance of these two concepts, and compare these results with the previous results we've had as a baseline.
+
+SMOTE (smote): Makes synthetic minority examples by interpolating (combining) between real ones. This allows the model to see roughly equal numbers of "planet found" and "no planet" cases so it doesn't get lazy and always guess the majority class.
+Savitzky-Golay (savgol): Smooths the curve while keeping the overall trend. Removes high-frequency wiggles that are probably just sensor noise.
+Fourier Transform (fourier): Separates each light-curve into possible separate frequencies that make up that curve. Periodic dips (e.g. a planet orbiting every 3 days) jump out as spikes at specific frequencies, making them easier to spot.
+Normalization (norm): Stretches / shrink values so that they proportionately sit between 0 and 1.
+Robust Scaling (robust): Centres each feature by its median and scales by its inter-quartile range (IQR). This makes it so that outlier examples, such as the resulting light curve from a cosmic-ray hit no longer stretch the scale so badly that all normal values look tiny.
+Run to define helper functions
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+   8
+   9
+  10
+  11
+  12
+  13
+  14
+  15
+  16
+  17
+  18
+  19
+  20
+  21
+  22
+  23
+  24
+  25
+  26
+  27
+  28
+#@title Run to define helper functions
+# Helper functions that we can run for the three augmentation functions that will be used, but not explored in depth
+
+def smote(a,b):
+    model = SMOTE()
+    X,y = model.fit_resample(a, b)
+    return X,y
+
+def savgol(df1,df2):
+    x = savgol_filter(df1,21,4,deriv=0)
+    y = savgol_filter(df2,21,4,deriv=0)
+    return x,y
+
+def fourier(df1,df2):
+    X_train = np.abs(np.fft.fft(df1, axis=1))
+    X_test = np.abs(np.fft.fft(df2, axis=1))
+    return X_train,X_test
+
+def norm(df1,df2):
+    X_train = normalize(df1)
+    X_test = normalize(df2)
+    return X_train,X_test
+
+def robust(df1,df2):
+    scaler = RobustScaler()
+    X_train = scaler.fit_transform(df1)
+    X_test = scaler.transform(df2)
+    return X_train,X_test
+Previously, we've discussed how our data can be improved. Here we'll further explore two points of previous concern:
+
+Data having a high range of values
+Data being heavily unbalanced (towards non-exoplanet stars)
+Normalization
+Normalization means scaling data so all points lie between 0 and 1.
+
+For example, if we were to normalize the following list of values:
+
+[0, 1, 2, 3, 4, 5]
+
+the normalized list would be:
+
+[0, 0.2, 0.4, 0.6, 0.8, 1]
+
+Discuss: What operations happen to normalize the list? What happens if there's a negative value? How can we generalize this into a formula?
+
+Instructor Solution
+click to reveal!
+Example
+
+What are the normalized values for the following list? (To two decimal places)
+
+[-1, -2, 4, 5]
+
+Answer fields
+
+[ ]
+value_1
+10.0
+value_2
+10.0
+value_3
+10.0
+value_4
+10.0
+Make sure to run the code block above to save your answers! Then run the code block below to check your answers.
+
+Run this to check answers
+
+[ ]
+Instructor Solution
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+   8
+   9
+  10
+  11
+  12
+  13
+  14
+  15
+  16
+  17
+  18
+  19
+  20
+#@title Instructor Solution
+"""
+Answer
+[.14, 0, .86, 1]
+
+Following the formula provided:
+0. First find the offset to add onto the min value of the list that sums to zero.
+0.1 The value of the offset is 2
+1. Add this value onto each element of the list
+1.1 new list: [1, 0, 6, 7]
+2. Take the absolute difference of the max value and the min value
+2.1 this value is 7. (should now be the max value of the shifted list)
+3. Then divide all elements by this difference
+3.1 The new values are: [.14, 0, .86, 1]
+"""
+
+x=[-1,-2,4,5]
+x_norm = np.array((x-np.min(x))/(np.max(x)-np.min(x)))
+print(x_norm)
+
+Let's create a function that will help us do this. Explore the functions from sklearn.preprocessing and use one to help us create a function to normalize our X_train and X_test. Complete the function norm.
+
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+def norm(X_train, X_test):
+    """
+    Helper function to normalize inputs X_train and X_test
+    """
+    ### YOUR CODE HERE
+    return norm_X_train, norm_X_test
+Instructor Solution
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+   8
+   9
+  10
+  11
+  12
+  13
+  14
+  15
+  16
+  17
+  18
+  19
+  20
+  21
+  22
+#@title Instructor Solution
+def norm(X_train, X_test):
+    """
+    Helper function to normalize inputs X_train and X_test.
+
+    Args:
+    X_train: {array-like, sparse matrix} of shape (n_samples, n_features)
+    Input values for model training.
+    X_test: {array-like, sparse matrix} of shape (n_samples, n_features)
+    Input values for model testing.
+
+    Returns:
+    X_train: {array-like, sparse matrix} of shape (n_samples, n_features)
+    Input values for model training.
+    X_test: {array-like, sparse matrix} of shape (n_samples, n_features)
+    Input values for model testing.
+    """
+    minval = np.minimum(np.min(X_train),np.min(X_test))
+    maxval = np.maximum(np.max(X_train),np.max(X_test))
+    norm_X_train = (X_train-minval)/(maxval-minval)
+    norm_X_test = (X_test-minval)/(maxval-minval)
+    return norm_X_train, norm_X_test
+Now let's apply this concept to our X_train and X_test variables using the previously defined helper-function called norm. We'll use it alongside a couple of other preprocessing functions.
+
+Hint: Use the first two lines of code as inspiration.
+
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+   8
+fourier_X_train, fourier_X_test = fourier(X_train, X_test)
+savgol_X_train, savgol_X_test = savgol(fourier_X_train, fourier_X_test)
+
+#####TODO#########
+norm_X_train, norm_X_test = None, None
+##################
+
+robust_X_train, robust_X_test = robust(norm_X_train, norm_X_test)
+Instructor Solution
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+   8
+   9
+#@title Instructor Solution
+fourier_X_train, fourier_X_test = fourier(X_train, X_test)
+savgol_X_train, savgol_X_test = savgol(fourier_X_train, fourier_X_test)
+
+#####TODO#########
+norm_X_train, norm_X_test = norm(savgol_X_train,savgol_X_test)
+##################
+
+robust_X_train, robust_X_test = robust(norm_X_train, norm_X_test)
+Discuss: Why don't we normalize our labels?
+
+Instructor Solution
+click to reveal!
+Data Augmentation with SMOTE
+Now to tackle the problem of having an imbalanced dataset! The concept that we'll use to approach this is by synthesizing new data based off of our existing to create a more balanced dataset. Essentially, we'll be creating new datapoints to have more exoplanet samples.
+
+We'll accomplish this by using SMOTE.
+
+SMOTE generates new data for the minority class to help balance the dataset, and to better help define classifcation regions - so the model doesn't always predict the majority class.
+
+Screen Shot 2021-04-08 at 1.19.28 AM.png
+
+You can learn more about SMOTE here.
+
+Let's now apply this concept by generating new datapoints in robust_X_train and y_train using our predefined helper-function smote.
+
+You might find our graphs looking sigificantly different from the data set we started with! This is the power of data pre-processing with normalization, filters, transformations, and SMOTE, we can both modify our data to look cleaner and also to have more samples in our dataset.
+
+
+[ ]
+   1
+   2
+### YOUR CODE HERE
+smote_X_train, smote_y_train = None, None
+Amazing, now we have our SMOTE-augmented training data and labels. Now, let's go ahead and attempt to visualize this new augmented data.
+
+Instructor Solution
+
+[ ]
+Run to load helper functions and variables
+
+[ ]
+   1
+   2
+   3
+   4
+   5
+   6
+   7
+   8
+   9
+  10
+  11
+  12
+  13
+  14
+  15
+  16
+#@title Run to load helper functions and variables
+def visualize_data(X, y, indices):
+  stars = indices
+
+  fig = plt.figure(figsize=(24,500))
+  x = np.array(range(3197))
+  for i in range(0, len(stars)):
+      ax = fig.add_subplot(100, 5, 1+i)
+      ax.set_title('Data ' + "I:" + str(stars[i]) + " Label:" + str(y[stars[i]]))
+      ax.scatter(x, X[stars[i],:], s=1)
+
+robust_y_train_with_exoplanet_indices = y_train.to_numpy().nonzero()[0]
+robust_y_train_with_no_exoplanet_indices = (y_train - 1).to_numpy().nonzero()[0]
+
+smote_y_train_with_exoplanet_indices = smote_y_train.to_numpy().nonzero()[0]
+smote_y_train_with_no_exoplanet_indices = (smote_y_train - 1).to_numpy().nonzero()[0]
+Run to visualize original, preprocessed data with exoplanets
+
+[ ]
+   1
+   2
+   3
+#@title Run to visualize original, preprocessed data with exoplanets
+print("Original, newly modified data with exoplanets:")
+visualize_data(robust_X_train, y_train, robust_y_train_with_exoplanet_indices[-5:])
+Run to visualize newly generated data containing exoplanets
+
+[ ]
+   1
+   2
+   3
+#@title Run to visualize newly generated data containing exoplanets
+print("Augmented data with exoplanets:")
+visualize_data(smote_X_train, smote_y_train, smote_y_train_with_exoplanet_indices[-5:])
+Discuss: How do these plots compare to the plots without SMOTE? What's similar and different about them?
+
+Instructor Solution
+click to reveal!
+Run to visualize original, modified data with no Exoplanets
+
+[ ]
+   1
+   2
+   3
+#@title Run to visualize original, modified data with no Exoplanets
+print("Original, newly modified data with no exoplanets:")
+visualize_data(robust_X_train, y_train, robust_y_train_with_no_exoplanet_indices[-5:])
+Run to visualize newly generated data containing no exoplanets
+
+[ ]
+   1
+   2
+   3
+#@title Run to visualize newly generated data containing no exoplanets
+print("Augmented data with no Exoplanets:")
+visualize_data(smote_X_train, smote_y_train, smote_y_train_with_no_exoplanet_indices[-5:])
+Discuss: What's the difference between these plots? Do they look similar — if so, why?
+
+Instructor Solution
+click to reveal!
+Explore: How many training samples do we have now? How many are exoplanet samples? How many are non-exoplanet samples? What things do you notice? What's different?
+
+
+[ ]
+   1
+### YOUR CODE HERE
+Instructor Solution
+
+[ ]
+That looks more balanced!
+
+Discuss: What are some things we notice with this new split ratio? What are some things that we expect to happen?
+
+Instructor Solution
+click to reveal!
+Milestone 6: Using Augmented Data
+Now let's find out how the augmentation affects the results with a past architecture using the new data. Pick the model that performed best from before and re-train it with the new augmented data. How did we do?
+
+
+[ ]
+   1
+### YOUR CODE HERE to re-train your model
+Instructor Solution
+
+[ ]
+Discuss: Is this better or worse? Why or why not?
+
+Instructor Solution
+click to reveal!
+Discuss: What mistakes did our classifier make? Why do you think our classifier made these mistakes, and what could possibly improve the predictions?
+
+Instructor Solution
+click to reveal!
+Optional Exploration
+Explore past model architectures and see how they perform with the augmented dataset! This can also involve hyper-parameter tuning, and checking out different model architectures to train on - or even explore different pre-processing techniques to help improve the quality of our data!
+
+How will the new models / techniques compare to our past results? What's the best solution you can find?
+
+
+[ ]
+   1
+### YOUR CODE HERE to explore!
+Colab paid products
+-
+Cancel contracts here
