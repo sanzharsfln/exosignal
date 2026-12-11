@@ -4,5 +4,5 @@
   "fp": 3,
   "tn": 562,
   "fn": 0,
-  "note": "Original notebook used this test set for validation during training; this is not an independent holdout."
+  "note": "The original training workflow used this test set for validation during training; this is not an independent holdout."
 }

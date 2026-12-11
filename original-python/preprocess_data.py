@@ -1,5 +1,5 @@
-# Original preprocessing sequence supplied separately in chat.
-# Run after loading X_train, X_test and y_train from the notebook setup.
+# Original Python preprocessing sequence.
+# Run after loading X_train, X_test and y_train in setup.
 from preprocessing import fourier, savgol, norm, robust, smote
 
 fourier_X_train, fourier_X_test = fourier(X_train, X_test)

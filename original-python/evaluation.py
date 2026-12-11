@@ -1,4 +1,4 @@
-# Original evaluation excerpt; requires the notebook helper functions and trained model.
+# Evaluation using the setup helper functions and trained model.
 performance = model.evaluate(cnn_preprocess_X_test, cnn_preprocess_y_test, batch_size=batch_size)
 plot_graphs(history, performance)
 

@@ -43,16 +43,16 @@ Built with **JavaScript, Three.js and uPlot**. Serve the project folder with any
 
 ## Original Keras model
 
-[`cnn.keras`](cnn.keras) is the original trained model, preserved alongside the browser conversion in `model.json`. Load it in Python with TensorFlow:
+[`cnn.keras`](original-python/cnn.keras) is the original trained model, preserved alongside the browser conversion in `model.json`. Load it in Python with TensorFlow:
 
 ```python
 from tensorflow.keras.models import load_model
 
-model = load_model("cnn.keras", compile=False)
+model = load_model("original-python/cnn.keras", compile=False)
 model.summary()
 ```
 
 For predictions, apply the same Fourier transform, Savitzky-Golay smoothing, L2 normalization and training-fitted robust scaling used by the website. The Keras file contains the trained network; preprocessing runs separately.
-## Original Python code
+## Original Python workflow
 
-The [original Python workflow](original-python/) is organized into preprocessing, CNN training, evaluation and model saving, alongside the complete supplied notebook text exports for data exploration and model comparisons. This is the original Python material, separate from the browser conversion. See that folder's README for execution context and which cells were available in the exports.
+The [original Python workflow](original-python/) contains setup, preprocessing, CNN training, evaluation and the original trained Keras model. The website uses a separate JavaScript conversion for browser inference.

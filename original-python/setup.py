@@ -1,4 +1,4 @@
-# Original setup supplied separately in chat, organized as a Python script.
+# Original Python setup and data loading.
 # Dataset download commands are omitted; provide the two CSV files locally.
 import os
 from urllib.request import urlretrieve
@@ -31,7 +31,7 @@ from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 from tensorflow.keras.optimizers import Adam, SGD
 from tensorflow.keras.utils import to_categorical
 
-# Place exoTrain.csv and exoTest.csv alongside your notebook before running.
+# Place exoTrain.csv and exoTest.csv in your working directory.
 # Automatic dataset downloading is omitted here; data loading matches the original.
 df_train = pd.read_csv('exoTrain.csv')
 df_train['LABEL'] = df_train['LABEL'] - 1

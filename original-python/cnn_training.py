@@ -1,5 +1,5 @@
-# Original CNN training excerpt from the supplied notebook export.
-# Run after the notebook setup and preprocessing cells.
+# Original Python CNN training workflow.
+# Run after setup and preprocessing.
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Input, Conv1D, MaxPooling1D, Flatten, Dense
 

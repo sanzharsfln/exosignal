@@ -1,4 +1,4 @@
-# Original Python code from the supplied notebook exports.
+# Original Python preprocessing helpers.
 # Imports added to make the helper functions usable on their own.
 import numpy as np
 from imblearn.over_sampling import SMOTE
