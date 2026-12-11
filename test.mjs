@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {predict,parseCSV} from './engine.mjs';
+const m=JSON.parse(fs.readFileSync(new URL('./model.json',import.meta.url))),samples=JSON.parse(fs.readFileSync(new URL('./samples.json',import.meta.url)));
+for(const s of samples){const score=predict(s.flux,m),error=Math.abs(score-s.referenceScore);assert.ok(error<0.0001,`Keras parity failed ${s.id}: ${error}`);assert.equal(score>0.5,s.referenceScore>0.5);console.log(s.name,{score,keras:s.referenceScore,error});}
+assert.equal(parseCSV(samples[0].flux.join(',')).length,3197);assert.equal(parseCSV('flux\n'+samples[0].flux.join('\n')).length,3197);assert.throws(()=>parseCSV('1,2,3'));assert.throws(()=>parseCSV(Array(3197).fill('').join(',')));assert.throws(()=>predict(Array(3197).fill(NaN),m));console.log('Inference parity and CSV validation passed.');
