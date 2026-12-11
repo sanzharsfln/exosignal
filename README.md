@@ -40,3 +40,16 @@ These are results on the project’s test set, which was also used for validatio
 Choose an example or upload a CSV containing **3,197 flux measurements**, either as a row, a column, or time and flux columns. ExoSignal handles preprocessing and runs the model in your browser.
 
 Built with **JavaScript, Three.js and uPlot**. Serve the project folder with any static web server to run it locally. Run `node test.mjs` to check the browser inference implementation against saved TensorFlow reference outputs.
+
+## Original Keras model
+
+[`cnn.keras`](cnn.keras) is the original trained model, preserved alongside the browser conversion in `model.json`. Load it in Python with TensorFlow:
+
+```python
+from tensorflow.keras.models import load_model
+
+model = load_model("cnn.keras", compile=False)
+model.summary()
+```
+
+For predictions, apply the same Fourier transform, Savitzky-Golay smoothing, L2 normalization and training-fitted robust scaling used by the website. The Keras file contains the trained network; preprocessing runs separately.
