@@ -15,15 +15,7 @@ A light curve records a star’s brightness over time. A planet passing in front
 Uploaded flux is automatically preprocessed before a **1D convolutional neural network (CNN)** analyzes it:
 
 
-```mermaid
-flowchart TD
-    A["Flux data"] --> B["Fourier transform"]
-    B --> C["Savitzky–Golay smoothing"]
-    C --> D["L2 normalization"]
-    D --> E["Robust scaling"]
-    E --> F["1D CNN"]
-    F --> G["Model score"]
-```
+![Preprocessing workflow: flux data, Fourier transform, smoothing, normalization, robust scaling, CNN, model score](docs/preprocessing.svg)
 
 The model was trained on NASA Kepler light curves, with SMOTE used to balance the training classes. A score above **0.5** classifies a star as likely to have an exoplanet. The score is an estimate, not a calibrated probability or confirmation of a planet.
 
