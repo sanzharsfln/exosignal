@@ -161,7 +161,6 @@ try {
       button.setAttribute('aria-pressed', false);
       button.onclick = () => select(star, button);
       buttons.append(button);
-      if (!selected && star.id === 3) select(star, button);
     }
   }
   if (!selected && stars.length) select(stars[0], byId('samples').querySelector('.sample'));
