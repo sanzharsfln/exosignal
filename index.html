@@ -82,7 +82,7 @@
 </section>
 <section class="method" id="method" aria-labelledby="method-title">
   <div class="section-wrap method-grid">
-    <div><h2 id="method-title">How the<br>model works</h2></div>
+    <div><span class="eyebrow">Method</span><h2 id="method-title">How the<br>model works</h2></div>
     <div class="method-details">
       <details open><summary>Reading the light curve</summary><p>A light curve records a star’s brightness over time. When a planet passes in front of its star, it blocks some of the light and creates a dip. Repeated dips can point to a planet in orbit. This is called transit photometry, and it’s what the demo above illustrates.</p><p>This model was trained on light curves from NASA’s Kepler telescope to look for patterns associated with exoplanets.</p></details>
       <details open><summary>We preprocess your CSV for you</summary><p>When you upload a supported CSV of flux data, the website preprocesses it before the model analyzes it. Upload the original flux measurements; there’s no need to preprocess them yourself.</p><ol class="preprocessing"><li><strong>Fourier transform</strong><span>Breaks the light curve into frequencies to reveal repeating patterns.</span></li><li><strong>Savitzky–Golay smoothing</strong><span>Smooths the transformed data while preserving its broader shape.</span></li><li><strong>L2 normalization</strong><span>Adjusts the overall scale so curves can be compared.</span></li><li><strong>Robust scaling</strong><span>Uses the training data’s medians and interquartile ranges to reduce the influence of outliers.</span></li></ol></details>
